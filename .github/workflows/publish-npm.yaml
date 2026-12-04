@@ -4,22 +4,25 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "21"
           registry-url: "https://registry.npmjs.org"
 
       - name: Install Foundry
-        uses: foundry-rs/foundry-toolchain@v1
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf
 
       - name: Install Dependencies
         run: |
@@ -33,6 +36,10 @@ jobs:
         id: determine-npm-tag
         run: |
           VERSION_TAG=${GITHUB_REF#refs/tags/v}
+          if [[ ! $VERSION_TAG =~ ^[0-9A-Za-z.+-]+$ ]]; then
+            echo "::error::release tag is not a plain version"
+            exit 1
+          fi
           if [[ $VERSION_TAG == *"-"* ]]; then
             echo ::set-output name=NPM_TAG::${VERSION_TAG#*-}
           else
