@@ -2,15 +2,18 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: read
+
 jobs:
   github-releases-to-discord:
     if: "! contains(github.event.release.tag_name, '-')"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Github Releases To Discord
-        uses: SethCohen/github-releases-to-discord@v1.16.2
+        uses: SethCohen/github-releases-to-discord@6ac5abea42b8cbac14316970819a8a535aab08ea
         with:
           webhook_url: ${{ secrets.DISCORD_DEVZONE_RELEASE_ANNOUNCEMENTS_WEBHOOK_URL }}
           color: "2105893"
